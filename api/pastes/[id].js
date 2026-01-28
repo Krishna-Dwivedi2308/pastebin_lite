@@ -6,20 +6,39 @@ export default async function handler(req, res) {
 
   await connectDB();
 
-  const paste = await Paste.findById(id);
-  if (!paste) return res.status(404).json({ error: 'Not found' });
+  // Determine "now" FIRST (supports TEST_MODE)
+  const now =
+    process.env.TEST_MODE === '1' && req.headers['x-test-now-ms']
+      ? Number(req.headers['x-test-now-ms'])
+      : Date.now();
 
-  const now = Date.now();
-  if (paste.expiresAt && paste.expiresAt.getTime() <= now) {
-    return res.status(404).json({ error: 'Expired' });
+  const paste = await Paste.findOneAndUpdate(
+    {
+      _id: id,
+
+      $and: [
+        // TTL condition
+        {
+          $or: [{ expiresAt: null }, { expiresAt: { $gt: new Date(now) } }],
+        },
+
+        // View limit condition
+        {
+          $or: [{ maxViews: null }, { $expr: { $lt: ['$views', '$maxViews'] } }],
+        },
+      ],
+    },
+    {
+      $inc: { views: 1 },
+    },
+    {
+      new: true,
+    }
+  );
+
+  if (!paste) {
+    return res.status(404).json({ error: 'Not found' });
   }
-
-  if (paste.maxViews !== null && paste.views >= paste.maxViews) {
-    return res.status(404).json({ error: 'View limit reached' });
-  }
-
-  paste.views += 1;
-  await paste.save();
 
   res.status(200).json({
     content: paste.content,

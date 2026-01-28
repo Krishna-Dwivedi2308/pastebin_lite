@@ -24,6 +24,6 @@ export default async function handler(req, res) {
 
   res.status(200).json({
     id: paste._id.toString(),
-    url: `${req.headers.origin}/p/${paste._id}`, //could have also accessed the base url from .env and added here to create the full url
+    url: `${req.headers.origin}/api/p/${paste._id}`, //could have also accessed the base url from .env and added here to create the full url
   });
 }

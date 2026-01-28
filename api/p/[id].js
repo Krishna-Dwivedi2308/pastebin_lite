@@ -1,32 +1,58 @@
-import { connectDB } from '../../api/db/db.js';
-import Paste from '../../api/models/Paste.js';
+import { connectDB } from '../db/db.js';
+import Paste from '../models/Paste.js';
 
 export default async function handler(req, res) {
   const { id } = req.query;
 
   try {
     await connectDB();
+    const now =
+      process.env.TEST_MODE === '1' && req.headers['x-test-now-ms']
+        ? Number(req.headers['x-test-now-ms'])
+        : Date.now();
 
-    const paste = await Paste.findById(id);
+    // const paste = await Paste.findById(id);
+    const paste = await Paste.findOneAndUpdate(
+      {
+        _id: id,
+
+        $and: [
+          // TTL condition
+          {
+            $or: [{ expiresAt: null }, { expiresAt: { $gt: new Date(now) } }],
+          },
+
+          // View limit condition
+          {
+            $or: [{ maxViews: null }, { $expr: { $lt: ['$views', '$maxViews'] } }],
+          },
+        ],
+      },
+      {
+        $inc: { views: 1 },
+      },
+      {
+        new: true,
+      }
+    );
     if (!paste) {
       return res.status(404).send('Not Found');
     }
 
-    const now = Date.now();
+    // const now = Date.now();
 
-    // Check TTL
-    if (paste.expiresAt && paste.expiresAt.getTime() <= now) {
-      return res.status(404).send('Not Found');
-    }
+    const expiresText = paste.expiresAt
+      ? (() => {
+          const remainingMs = paste.expiresAt.getTime() - now;
+          if (remainingMs <= 0) return 'Expired';
+          return `Expires in ${Math.ceil(remainingMs / 1000)} seconds`;
+        })()
+      : 'Expires at: Never';
 
-    // Check view limit
-    if (paste.maxViews !== null && paste.views >= paste.maxViews) {
-      return res.status(404).send('Not Found');
-    }
-
-    // Increment views
-    paste.views += 1;
-    await paste.save();
+    const viewsText =
+      paste.maxViews !== null
+        ? `Remaining views: ${Math.max(paste.maxViews - paste.views, 0)}`
+        : 'Remaining views: Unlimited';
 
     // Return HTML safely
     res.status(200).setHeader('Content-Type', 'text/html');
@@ -46,6 +72,16 @@ export default async function handler(req, res) {
           "Segoe UI", Roboto, Ubuntu, "Helvetica Neue", Arial, sans-serif;
       }
 
+      .meta {
+        margin-bottom: 16px;
+        font-size: 13px;
+        color: #b3b3b3;
+      }
+
+      .meta div {
+        margin-bottom: 4px;
+      }
+
       pre {
         white-space: pre-wrap;
         word-wrap: break-word;
@@ -59,6 +95,10 @@ export default async function handler(req, res) {
     </style>
   </head>
   <body>
+    <div class="meta">
+      <div>${expiresText}</div>
+      <div>${viewsText}</div>
+    </div>
     <pre>${escapeHtml(paste.content)}</pre>
   </body>
 </html>
