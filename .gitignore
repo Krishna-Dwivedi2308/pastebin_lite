@@ -1,0 +1,188 @@
+.vercel
+############################################
+# Node.js
+############################################
+
+# Dependencies
+node_modules/
+jspm_packages/
+bower_components/
+
+# Optional npm cache
+.npm/
+.npmrc
+
+# Yarn
+.yarn/
+.yarn-cache/
+.yarn-unplugged/
+.yarn-integrity
+.yarn/build-state.yml
+.yarn/install-state.gz
+
+# pnpm
+.pnpm-store/
+
+############################################
+# Logs
+############################################
+
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+############################################
+# Runtime data
+############################################
+
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+############################################
+# Environment variables (IMPORTANT)
+############################################
+
+.env
+.env.*
+!.env.example
+!.env.sample
+
+############################################
+# Vercel
+############################################
+
+.vercel/
+.vercel_build_output/
+
+############################################
+# Build output
+############################################
+
+dist/
+build/
+out/
+.tmp/
+.temp/
+.cache/
+
+############################################
+# Framework-specific
+############################################
+
+# Next.js
+.next/
+next-env.d.ts
+
+# Nuxt
+.nuxt/
+.output/
+
+# Gatsby
+.cache/
+public/
+
+# NestJS
+dist/
+
+# Remix
+.build/
+
+############################################
+# Testing
+############################################
+
+coverage/
+*.lcov
+.nyc_output/
+
+############################################
+# TypeScript
+############################################
+
+*.tsbuildinfo
+
+############################################
+# OS files
+############################################
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+
+# Linux
+*~
+
+############################################
+# Editors & IDEs
+############################################
+
+# VS Code
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
+
+# JetBrains
+.idea/
+*.iml
+
+# Sublime
+*.sublime-workspace
+*.sublime-project
+
+# Vim
+*.swp
+*.swo
+
+############################################
+# Docker
+############################################
+
+.dockerignore
+
+############################################
+# ESLint / Prettier
+############################################
+
+.eslintcache
+
+############################################
+# Storybook
+############################################
+
+storybook-static/
+
+############################################
+# Misc
+############################################
+
+# Local history
+.history/
+
+# Backup files
+*.bak
+*.tmp
+*.old
+*.orig
+
+############################################
+# Optional: Ignore lockfiles (NOT recommended)
+############################################
+# Uncomment ONLY if you know what you're doing
+#
+# package-lock.json
+# yarn.lock
+# pnpm-lock.yaml
